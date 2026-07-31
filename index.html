@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>West Bengal Route Planning — Questions</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#5d6673; --line:#e3e7ec;
+    --accent:#1f6feb; --accent-soft:#e8f0fe; --ok:#1a7f45; --ok-soft:#e6f4ec;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e1116; --card:#171b22; --ink:#e6e9ee; --muted:#9aa4b2; --line:#262c36;
+      --accent:#4d8ef7; --accent-soft:#16233a; --ok:#4ec37f; --ok-soft:#13251c;
+      --shadow:0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e1116; --card:#171b22; --ink:#e6e9ee; --muted:#9aa4b2; --line:#262c36;
+    --accent:#4d8ef7; --accent-soft:#16233a; --ok:#4ec37f; --ok-soft:#13251c;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  :root[data-theme="light"]{
+    --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#5d6673; --line:#e3e7ec;
+    --accent:#1f6feb; --accent-soft:#e8f0fe; --ok:#1a7f45; --ok-soft:#e6f4ec;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 140px}
+
+  header{padding:32px 0 8px}
+  h1{font-size:26px;line-height:1.25;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 4px}
+  .meta{color:var(--muted);font-size:13.5px;margin-top:14px;padding:12px 14px;
+        background:var(--card);border:1px solid var(--line);border-radius:10px}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);
+       padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .track{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s ease}
+  .count{font-size:13px;color:var(--muted);margin-top:7px;display:flex;justify-content:space-between}
+
+  section{margin:0 0 30px}
+  .sh{display:flex;align-items:baseline;gap:9px;margin:0 0 12px;padding-top:6px}
+  .sn{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+      border-radius:6px;padding:3px 8px;letter-spacing:.04em;white-space:nowrap}
+  .st{font-size:18px;font-weight:650;margin:0;letter-spacing:-.01em}
+  .snote{color:var(--muted);font-size:14px;margin:-4px 0 14px}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;
+     padding:16px 16px 8px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .q.done{border-color:var(--ok)}
+  .qt{font-weight:600;margin:0 0 4px;font-size:16px}
+  .qt .star{color:var(--accent);font-weight:700}
+  .qh{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+
+  label.opt{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;margin-bottom:8px;
+    border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:15px;
+    transition:border-color .12s,background .12s;background:transparent}
+  label.opt:hover{border-color:var(--accent)}
+  label.opt input{margin:2px 0 0;accent-color:var(--accent);width:17px;height:17px;flex:none}
+  label.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+
+  .txt{width:100%;font:inherit;font-size:15px;color:var(--ink);background:transparent;
+       border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:10px;
+       resize:vertical;min-height:44px}
+  .txt:focus{outline:none;border-color:var(--accent)}
+  .txtlabel{font-size:13.5px;color:var(--muted);margin:2px 0 6px}
+
+  .footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);
+    border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    z-index:30}
+  .fin{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  button{font:inherit;font-weight:600;font-size:15px;border-radius:10px;padding:13px 16px;
+    border:1px solid transparent;cursor:pointer;flex:1;min-height:48px}
+  .primary{background:var(--accent);color:#fff}
+  .primary:active{opacity:.85}
+  .ghost{background:transparent;color:var(--ink);border-color:var(--line);flex:0 0 auto;padding:13px 15px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ok);
+    color:#fff;padding:11px 18px;border-radius:99px;font-size:14.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .toast.show{opacity:1}
+  .out{width:100%;min-height:220px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+    margin-top:14px;display:none;background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>West Bengal — Route Planning Questions</h1>
+  <p class="sub">Ayan bhaiya ke liye. Zyada tar sirf tap karna hai — 2–3 minute lagenge.</p>
+  <div class="meta">
+    <strong>Kyun poochh rahe hain:</strong> aapka Century WB colour-split map pe daal ke
+    distance, timing aur day-schedule nikaal liya hai. Ab jo cheezein sirf aap bata sakte
+    ho — teams, vehicle, din ka time — wo confirm karni hain, taaki agli baar WB ka route
+    plan ek hi baar mein sahi bane.<br><br>
+    Jo sawaal na samajh aaye ya lagu na ho, chhod dena — sab compulsory nahi hai.
+    <strong>★</strong> wale sabse zaroori hain. Aakhir mein neeche
+    <em>“Answers copy karo”</em> dabake WhatsApp pe bhej dena.
+  </div>
+</header>
+
+<div class="bar">
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="count"><span id="cnt">0 / 24 answered</span><span id="pct">0%</span></div>
+</div>
+
+<form id="f"></form>
+
+<textarea class="out" id="out" readonly></textarea>
+</div>
+
+<div class="footer">
+  <div class="fin">
+    <button type="button" class="primary" id="copy">Answers copy karo</button>
+    <button type="button" class="ghost" id="show">Dekho</button>
+  </div>
+</div>
+<div class="toast" id="toast">Copy ho gaya — ab WhatsApp pe paste kar do</div>
+
+<script>
+const SECTIONS = [
+ {n:"A", t:"Cluster list", note:"Sabse zaroori section — agar WB ka ek standing cluster map already hai toh aage har project usi se shuru hoga.", qs:[
+  {id:"A1", star:1, q:"WB ke liye ek fixed cluster list hai jo har client pe reuse hoti hai?",
+   o:["Haan, ek fixed list hai — har project pe wahi use hoti hai",
+      "Nahi, har project pe naya banate hain",
+      "Beech ka — base list hai par har baar adjust karte hain"]},
+  {id:"A2", star:1, q:"Agar hai, toh wo list share kar sakte ho?",
+   o:["Haan, bhej dunga","Likhi hui nahi hai, dimaag mein hai","Nahi"]},
+  {id:"A3", q:"Nayi outlet list aane pe sabse pehle kya dekhte ho?",
+   o:["Town","Branch mapping","Pincode","District"]},
+  {id:"A4", q:"Koi aise towns hain jo hamesha saath rakhte ho, ya hamesha alag — chahe map kuch bhi kahe?",
+   o:["Haan, hain","Nahi, sirf distance dekhte hain"], txt:"Agar haan — kaunse aur kyun? (kharab road, nadi, ferry…)"},
+  {id:"A5", q:"Kolkata city ek hi cluster rehta hai ya kabhi todte ho?",
+   o:["Hamesha ek hi cluster","Outlet zyada ho jaayein toh todte hain","North / South hamesha alag"],
+   txt:"Agar count pe todte ho — kitne outlets ke baad?"}
+ ]},
+ {n:"B", t:"Teams", note:"Kitne log, aur kaun kahan.", qs:[
+  {id:"B1", star:1, q:"Ek WB project mein kitni teams ek saath chalti hain?",
+   o:["1 team — ek ke baad ek saare routes","2–3 teams","4–6 teams","6 se zyada"]},
+  {id:"B2", star:1, q:"Ek cluster kisi team ya vendor ka permanent hota hai?",
+   o:["Haan, permanent — wahi banda wahi ilaka karta hai","Har project pe naya assign hota hai","Vendor availability pe depend"]},
+  {id:"B3", q:"Installation ke liye ek team mein kitne log?",
+   o:["1","2","3","4 ya zyada"]},
+  {id:"B4", q:"Agar ek route 2 din maang raha hai, toh kya behtar?",
+   o:["1 team, 2 din lagane do","2 teams mein baant ke 1 din mein khatam","Case ke hisab se"]}
+ ]},
+ {n:"C", t:"Vehicle aur material", qs:[
+  {id:"C1", star:1, q:"WB team kis vehicle se chalti hai?",
+   o:["Apna tempo / van","Hired vehicle","Public transport (bus/train)","Bike","Mix — route ke hisab se"]},
+  {id:"C2", q:"Arch Gates team ke saath jaate hain ya pehle bhej dete ho?",
+   o:["Team ke saath","Dealer ko pehle courier","Dono — case ke hisab se"]},
+  {id:"C3", q:"Ek vehicle mein kitne Arch Gates aa jaate hain?",
+   o:["1–2","3–5","6–10","10 se zyada"]}
+ ]},
+ {n:"D", t:"Din ka time", note:"Maine jo maana hai wo confirm karna hai — isi pe poora schedule khada hai.", qs:[
+  {id:"D1", star:1, q:"Maine ye maana hai: team 8 baje nikalti hai, dukaan 10 baje khulti hai, install 30–45 min, sab kaam 8 baje raat tak khatam. Sahi hai?",
+   o:["Haan, bilkul sahi","Zyada tar sahi, thoda farak hai","Nahi, alag hai"],
+   txt:"Agar farak hai — kya sahi hai?"},
+  {id:"D2", star:1, q:"Team roz raat ko base wapis aati hai, ya lambe route pe bahar ruk jaati hai?",
+   o:["Roz base wapis","Lambe route pe bahar hi rukte hain","Distance pe depend karta hai"]},
+  {id:"D3", q:"Agar bahar rukte ho — hotel pehle se book hota hai?",
+   o:["Haan, pehle se","Nahi, mauke pe dekh lete hain","Lagu nahi"]},
+  {id:"D4", q:"Sunday kaam hota hai?",
+   o:["Haan, dukaan bhi khuli rehti hai","Hum kaam karte hain par kai dukaan band","Nahi, Sunday off"]},
+  {id:"D5", q:"Kisi town mein hafte ka koi fixed band din hota hai?",
+   o:["Haan, hota hai","Nahi","Pata nahi"], txt:"Agar haan — kaunse town, kaunsa din?"}
+ ]},
+ {n:"E", t:"Base town", qs:[
+  {id:"E1", q:"Mominpore mein kya hai?",
+   o:["Factory","Godown","Office","Bas team wahan milti hai"], txt:"Poora address mil jaye toh main wahin se distance naapunga:"},
+  {id:"E2", q:"North Bengal team Siliguri mein kahan se nikalti hai?",
+   o:["Office / godown se","Bande ke ghar se","Fix jagah nahi"], txt:"Jagah ka naam ya address:"},
+  {id:"E3", q:"Door ke cluster ke liye koi aur base town use kar sakte hain?",
+   o:["Haan","Nahi — sirf Mominpore aur Siliguri"], txt:"Agar haan — kaunse? (Durgapur, Malda, Kharagpur…)"},
+  {id:"E4", q:"Berhampore ka branch 'East-Siliguri' likha hai par wo Kolkata side ka town hai. Aise aur outlets hain jinka branch aur asli location match nahi karta?",
+   o:["Haan, aur bhi hain","Nahi, bas yahi","Check karna padega"], txt:"Agar haan — kaunse?"}
+ ]},
+ {n:"F", t:"Aapki raay", note:"Ye judgement wale hain — inke bina main galat taraf optimise kar sakta hoon.", qs:[
+  {id:"F1", star:1, q:"Dono mein se zyada bura kya hai — team ka ek ghanta khaali baithna, ya 40 km extra chalana?",
+   o:["Khaali baithna zyada bura","40 km extra chalana zyada bura","Dono barabar"]},
+  {id:"F2", q:"Kitni baar aisa hota hai ki team pahunche aur dukaan band mile ya malik na ho?",
+   o:["Bahut kam — 5% se kam","5–10%","10–20%","20% se zyada"]},
+  {id:"F3", q:"Port Blair (Andaman) normally kaise hota hai?",
+   o:["Wahan ka local vendor karta hai","Kolkata se banda flight se jaata hai","Abhi tak kiya nahi"]}
+ ]},
+ {n:"G", t:"Abhi wale Century project ke liye", note:"Ye 4 seedhe is project ke hain — jawab milte hi main plan update kar dunga.", qs:[
+  {id:"G1", q:"4 outlets ko aapne koi colour nahi diya — Berhampore, Arambag, Kakdwip, Rameswarpur. Inka kya karein?",
+   o:["Sabse paas wale route mein daal do","Inka apna alag trip banao","Main batata hoon kaunsa kahan jayega"],
+   txt:"Agar aap batana chahte ho — kaunsa outlet kis route mein:"},
+  {id:"G2", q:"Kakdwip coast pe hai, Tamluk–Haldia–Contai wale route (R6) ke paas. R6 3 baje khatam ho jaata hai, 3 ghante bache hue hain. Kakdwip usme daal dein?",
+   o:["Haan, daal do","Nahi","Main dekh ke batata hoon"]},
+  {id:"G3", q:"R6 aur R7 dono mein roz ~3 ghante khaali hain. Aas-paas ke routes se 1–2 outlets inme shift kar dein?",
+   o:["Haan, kar do","Nahi, jaise hai waise rehne do","Pehle mujhe dikhao kaunse"]},
+  {id:"G4", q:"R4 (Yellow) sirf ek outlet ke liye doosre din tak khinch raha hai — Barabazar, jo 10:45 pe khatam hota hai. Barabazar kahin aur daal sakte hain?",
+   o:["Haan, kahin aur daal do","Nahi, R4 mein hi rakho","Bata do kahan daal sakte ho"]}
+ ]}
+];
+
+const f = document.getElementById('f');
+let total = 0;
+SECTIONS.forEach(s=>{
+  const sec = document.createElement('section');
+  sec.innerHTML = `<div class="sh"><span class="sn">${s.n}</span><h2 class="st">${s.t}</h2></div>`
+    + (s.note?`<p class="snote">${s.note}</p>`:'');
+  s.qs.forEach(q=>{
+    total++;
+    const d = document.createElement('div');
+    d.className='q'; d.id='q_'+q.id;
+    let h = `<p class="qt">${q.star?'<span class="star">★</span> ':''}${q.q}</p>`;
+    q.o.forEach((o,i)=>{
+      h += `<label class="opt"><input type="radio" name="${q.id}" value="${o.replace(/"/g,'&quot;')}"><span>${o}</span></label>`;
+    });
+    if(q.txt){ h += `<p class="txtlabel">${q.txt}</p><textarea class="txt" data-for="${q.id}" rows="2"></textarea>`; }
+    d.innerHTML = h;
+    sec.appendChild(d);
+  });
+  f.appendChild(sec);
+});
+
+document.getElementById('cnt').textContent = `0 / ${total} answered`;
+
+function update(){
+  let done = 0;
+  SECTIONS.forEach(s=>s.qs.forEach(q=>{
+    const picked = f.querySelector(`input[name="${q.id}"]:checked`);
+    const card = document.getElementById('q_'+q.id);
+    if(picked){ done++; card.classList.add('done'); } else { card.classList.remove('done'); }
+  }));
+  const pc = Math.round(done/total*100);
+  document.getElementById('fill').style.width = pc+'%';
+  document.getElementById('cnt').textContent = `${done} / ${total} answered`;
+  document.getElementById('pct').textContent = pc+'%';
+}
+f.addEventListener('change', update);
+
+function build(){
+  let out = "*WEST BENGAL ROUTE PLANNING — Ayan bhaiya ke jawab*\n";
+  out += new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) + "\n";
+  SECTIONS.forEach(s=>{
+    let block = "";
+    s.qs.forEach(q=>{
+      const picked = f.querySelector(`input[name="${q.id}"]:checked`);
+      const ta = f.querySelector(`textarea[data-for="${q.id}"]`);
+      const note = ta && ta.value.trim();
+      if(!picked && !note) return;
+      block += `\n${q.id}. ${q.q}\n   → ${picked ? picked.value : '(option nahi chuna)'}\n`;
+      if(note) block += `   note: ${note}\n`;
+    });
+    if(block) out += `\n\n*${s.n}. ${s.t.toUpperCase()}*\n` + block;
+  });
+  const answered = f.querySelectorAll('input[type=radio]:checked').length;
+  if(!answered) return null;
+  return out.trim();
+}
+
+const toast = document.getElementById('toast');
+function flash(msg){ toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),2200); }
+
+document.getElementById('copy').addEventListener('click', async ()=>{
+  const t = build();
+  if(!t){ flash('Pehle kuch jawab toh do'); return; }
+  try{ await navigator.clipboard.writeText(t); flash('Copy ho gaya — WhatsApp pe paste kar do'); }
+  catch(e){
+    const o=document.getElementById('out'); o.style.display='block'; o.value=t; o.select();
+    flash('Neeche se select karke copy kar lo');
+  }
+});
+document.getElementById('show').addEventListener('click', ()=>{
+  const o=document.getElementById('out');
+  const t = build();
+  if(!t){ flash('Pehle kuch jawab toh do'); return; }
+  o.style.display = o.style.display==='block' ? 'none' : 'block';
+  o.value = t;
+  if(o.style.display==='block') o.scrollIntoView({behavior:'smooth',block:'center'});
+});
+update();
+</script>
+</body>
+</html>
